@@ -39,7 +39,7 @@ _ROOT = Path(__file__).resolve().parent.parent
 METHODS = ("med_bright_v2", "otsu_v2", "lwavg", "stack_4ch")
 
 # Method label (also the data/runs suffix) -> source code folder.
-CODE_DIR = {"med_bright_v2": "med_bright_merge", "otsu_v2": "otsu_merge"}
+CODE_DIR = {"med_bright_v2": "methods/med_bright_merge", "otsu_v2": "methods/otsu_merge"}
 
 
 # --------------------------------------------------------------------------- #
@@ -126,7 +126,7 @@ def build_method(method):
         return decode, fuse, "1 (grayscale)"
 
     if method == "lwavg":
-        sys.path.insert(0, str(_ROOT / "lwavg_fusion"))
+        sys.path.insert(0, str(_ROOT / "methods" / "lwavg_fusion"))
         from luminance_weighted_avg import fuse_luminance_weighted
 
         def decode(vp, ip):
@@ -152,12 +152,12 @@ def build_method(method):
         return decode, fuse, "3 (color)"
 
     if method == "stack_4ch":
-        sys.path.insert(0, str(_ROOT / "stack_4ch_fusion"))
+        sys.path.insert(0, str(_ROOT / "methods" / "stack_4ch_fusion"))
         from channel_stack_4ch import stack_4ch as _stack, DEFAULT_IR_MEAN, DEFAULT_IR_STD
         import json as _json
 
         ir_mean, ir_std = DEFAULT_IR_MEAN, DEFAULT_IR_STD
-        stats_path = _ROOT / "stack_4ch_fusion" / "ir_stats.json"
+        stats_path = _ROOT / "methods" / "stack_4ch_fusion" / "ir_stats.json"
         if stats_path.exists():
             s = _json.loads(stats_path.read_text())
             ir_mean, ir_std = s["ir_mean"], s["ir_std"]

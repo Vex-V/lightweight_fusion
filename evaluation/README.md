@@ -10,13 +10,13 @@ model exists under `runs/detect/<method>/`:
 
 ```bash
 # med_bright
-python med_bright_merge/merge2.py && python med_bright_merge/convert.py && python med_bright_merge/train.py
+python methods/med_bright_merge/merge2.py && python methods/med_bright_merge/convert.py && python methods/med_bright_merge/train.py
 # otsu
-python otsu_merge/merge2.py && python otsu_merge/convert.py && python otsu_merge/train.py
+python methods/otsu_merge/merge2.py && python methods/otsu_merge/convert.py && python methods/otsu_merge/train.py
 # lwavg
-python lwavg_fusion/run_lwavg.py && python lwavg_fusion/convert.py && python lwavg_fusion/train.py
+python methods/lwavg_fusion/run_lwavg.py && python methods/lwavg_fusion/convert.py && python methods/lwavg_fusion/train.py
 # stack_4ch (fusion only; training needs a custom 4ch path)
-python stack_4ch_fusion/compute_ir_stats.py && python stack_4ch_fusion/run_stack.py
+python methods/stack_4ch_fusion/compute_ir_stats.py && python methods/stack_4ch_fusion/run_stack.py
 ```
 
 ## Run
@@ -35,7 +35,7 @@ python evaluation/evaluate.py
 The script auto-skips any method that has not been trained yet (printing a note
 in its row), so you can run it incrementally. `stack_4ch` is reported for fusion
 cost and metadata only — its detector metrics require the custom 4-channel
-training path described in [`../stack_4ch_fusion/README.md`](../stack_4ch_fusion/README.md).
+training path described in [`../methods/stack_4ch_fusion/README.md`](../methods/stack_4ch_fusion/README.md).
 
 ## Metrics reported
 

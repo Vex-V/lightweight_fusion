@@ -7,7 +7,7 @@ normalization to [0, 1], and accumulates the global mean and std of those
 normalized values. The result is written to ir_stats.json for run_stack.py.
 
 Run from the project root:
-    python stack_4ch_fusion/compute_ir_stats.py
+    python methods/stack_4ch_fusion/compute_ir_stats.py
 """
 
 import argparse
@@ -18,7 +18,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-_ROOT = Path(__file__).resolve().parent.parent
+_ROOT = Path(__file__).resolve().parent.parent.parent
 IMG_EXTS = ('.jpg', '.jpeg', '.png')
 EPS = 1e-7
 

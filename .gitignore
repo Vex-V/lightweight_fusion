@@ -11,6 +11,9 @@ models/
 # Paper source + LaTeX build artifacts (not part of the codebase)
 conf_paper/
 
+# Internal notes/specs (not for public repo)
+docs/
+
 # Python
 __pycache__/
 *.pyc

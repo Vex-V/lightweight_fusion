@@ -6,7 +6,7 @@ Reads the registered LLVIP pairs and writes one float32 .npy array of shape
 side-by-side uint8 PNG (visible | IR) for visual inspection.
 
 Run from the project root:
-    python stack_4ch_fusion/run_stack.py
+    python methods/stack_4ch_fusion/run_stack.py
 """
 
 import argparse
@@ -20,7 +20,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from channel_stack_4ch import stack_4ch, DEFAULT_IR_MEAN, DEFAULT_IR_STD
 
-_ROOT = Path(__file__).resolve().parent.parent
+_ROOT = Path(__file__).resolve().parent.parent.parent
 IMG_EXTS = ('.jpg', '.jpeg', '.png')
 
 

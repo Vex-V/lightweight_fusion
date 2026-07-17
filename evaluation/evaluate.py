@@ -12,7 +12,7 @@ this script:
      dark and moderate-light scenes -> evaluation/visual_grid.png.
 
 The 4-channel stack (stack_4ch) is not run through the stock detector here
-(it needs a custom 4ch model/dataloader -- see stack_4ch_fusion/README.md), but
+(it needs a custom 4ch model/dataloader -- see methods/stack_4ch_fusion/README.md), but
 its fusion preprocessing time is still measured for the table.
 
 Run from the project root, after training all methods:
@@ -33,8 +33,8 @@ _ROOT = Path(__file__).resolve().parent.parent
 _EVAL_DIR = Path(__file__).resolve().parent
 
 # Make sibling fusion packages importable for preprocessing-time measurement.
-sys.path.insert(0, str(_ROOT / "lwavg_fusion"))
-sys.path.insert(0, str(_ROOT / "stack_4ch_fusion"))
+sys.path.insert(0, str(_ROOT / "methods" / "lwavg_fusion"))
+sys.path.insert(0, str(_ROOT / "methods" / "stack_4ch_fusion"))
 
 # (key, run_name, dataset_dir, type, output_channels, needs_patch)
 ALL_METHODS = [
@@ -281,7 +281,7 @@ def main():
         }
 
         if channels == 4:
-            # stack_4ch trains via its own custom loop (stack_4ch_fusion/train_4ch.py),
+            # stack_4ch trains via its own custom loop (methods/stack_4ch_fusion/train_4ch.py),
             # which writes runs/detect/stack_4ch/results.json. Read it if present.
             res_json = _ROOT / "runs" / "detect" / "stack_4ch" / "results.json"
             if res_json.exists():
@@ -292,7 +292,7 @@ def main():
                 row["note"] = "custom 4ch trainer (train_4ch.py)"
                 print(f"[{key}] read results.json -> mAP50={row['map50']}")
             else:
-                row["note"] = "4ch: run stack_4ch_fusion/train_4ch.py (custom 4ch path)"
+                row["note"] = "4ch: run methods/stack_4ch_fusion/train_4ch.py (custom 4ch path)"
                 print(f"[{key}] no results.json yet -- train with train_4ch.py.")
             rows.append(row)
             continue

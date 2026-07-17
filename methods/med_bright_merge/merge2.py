@@ -1,14 +1,12 @@
 """
-Otsu-threshold Canny edge overlay -- single-channel grayscale.
+Median-brightness Canny edge overlay -- single-channel grayscale.
 
 Design notes (all preserve 1-channel output):
   #1 non-destructive overlay  -- brighten IR at edges instead of erasing to white
   #2 dark/low-contrast gating -- skip near-black, flat tiles (night noise source)
-  #3 denoise before Canny     -- GaussianBlur (already present, kept)
-  #4 Otsu bimodality fallback -- trust Otsu only on clearly bimodal tiles, else use a
-                                 linear median-based threshold (Otsu is meaningless on
-                                 the unimodal dark histograms that dominate LLVIP nights)
+  #3 denoise before Canny     -- GaussianBlur the visible tile first
   #5 edge cleanup             -- drop tiny noise components, dilate survivors 1px
+  #6 per-tile adaptivity      -- LINEAR median-based Canny thresholds (auto-Canny)
   #7 true grayscale I/O       -- load IR as 1-channel, scalar overlay, save 1-channel
 """
 
@@ -19,43 +17,31 @@ from pathlib import Path
 import sys
 
 # --- CONFIGURATION ---
-BASE_DIR = Path(__file__).resolve().parent.parent
+BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
 VISIBLE_DIR = BASE_DIR / 'data' / 'visible'
 INFRARED_DIR = BASE_DIR / 'data' / 'infrared'
-OUTPUT_DIR = BASE_DIR / 'data' / 'fused_images' / 'otsu_v2'
+OUTPUT_DIR = BASE_DIR / 'data' / 'fused_images' / 'med_bright_v2'
 
 GRID_ROWS = 8
 GRID_COLS = 8
 PROCESS_LIMIT = None
 
 # --- TUNABLE PARAMETERS ---
+CANNY_SIGMA = 0.33        # (#6) linear per-tile thresholds about the tile median
 GAUSS_KSIZE = (5, 5)      # (#3) denoise visible before Canny
 GAUSS_SIGMA = 1.2
 TILE_MEAN_MIN = 12.0      # (#2) skip near-black tiles
-TILE_STD_MIN = 6.0        # (#2) skip flat / low-contrast tiles
-BIMODAL_STD = 18.0        # (#4) trust Otsu only when the tile histogram is clearly bimodal
-FALLBACK_SIGMA = 0.33     # (#4) else fall back to linear median-based thresholds
-OTSU_FLOOR = 10           # don't let the Otsu threshold collapse toward 0 (orig behavior)
+TILE_STD_MIN = 8.0        # (#2) skip flat / low-contrast tiles
 EDGE_MIN_AREA = 8         # (#5) drop connected edge components smaller than this
-EDGE_DILATE = True        # (#5) thicken survivors by 1px
+EDGE_DILATE = True        # (#5) thicken survivors by 1px for a stronger learnable signal
 EDGE_BOOST = 90           # (#1) how much to brighten IR at edge pixels (non-destructive)
 
 
-def tile_thresholds(roi):
-    """(#4) Otsu on clearly bimodal tiles; linear median-based fallback otherwise."""
-    if roi.std() >= BIMODAL_STD:
-        otsu_val, _ = cv2.threshold(roi, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
-        if otsu_val < OTSU_FLOOR:
-            otsu_val = OTSU_FLOOR
-        lower = 0.5 * otsu_val
-        upper = 1.0 * otsu_val          # original: upper = 2.0*lower = otsu_val
-    else:
-        median = np.median(roi)
-        lower = (1.0 - FALLBACK_SIGMA) * median
-        upper = (1.0 + FALLBACK_SIGMA) * median
-    lower = int(max(0, lower))
-    upper = int(min(255, upper))
+def calc_thresholds(median):
+    """(#6) Linear, per-tile adaptive Canny thresholds centered on the tile median."""
+    lower = int(max(0, (1.0 - CANNY_SIGMA) * median))
+    upper = int(min(255, (1.0 + CANNY_SIGMA) * median))
     if upper <= lower:
         upper = min(255, lower + 1)
     return lower, upper
@@ -102,15 +88,16 @@ def process_segmented_canny(image, rows, cols):
             if roi.size == 0:
                 continue
 
-            # (#2) Gate out dark / flat tiles.
+            # (#2) Gate out dark / flat tiles -- at night these yield only noise edges.
             if roi.mean() < TILE_MEAN_MIN or roi.std() < TILE_STD_MIN:
                 continue
 
-            # (#4) Adaptive thresholds: Otsu when bimodal, else linear median fallback.
-            lower, upper = tile_thresholds(roi)
-
             # (#3) Denoise before edge detection.
             blurred = cv2.GaussianBlur(roi, GAUSS_KSIZE, GAUSS_SIGMA)
+
+            # (#6) Linear per-tile adaptive thresholds.
+            lower, upper = calc_thresholds(np.median(blurred))
+
             edge_roi = cv2.Canny(blurred, lower, upper)
             combined_edges[y_start:y_end, x_start:x_end] = edge_roi
 
@@ -183,7 +170,7 @@ def run_overlay():
 
 if __name__ == "__main__":
     import argparse
-    ap = argparse.ArgumentParser(description="Otsu-threshold Canny edge overlay (improved, grayscale)")
+    ap = argparse.ArgumentParser(description="Median-brightness Canny edge overlay (improved, grayscale)")
     ap.add_argument("--limit", type=int, default=None,
                     help="process at most N images (default: all)")
     args = ap.parse_args()

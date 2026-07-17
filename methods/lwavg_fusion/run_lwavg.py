@@ -6,9 +6,9 @@ data/infrared/{train,test}, fuses each pair, and writes a 3-channel image
 (same filename) flat into data/fused_images/lwavg/.
 
 Run from anywhere:
-    python lwavg_fusion/run_lwavg.py
+    python methods/lwavg_fusion/run_lwavg.py
 or override paths:
-    python lwavg_fusion/run_lwavg.py --visible_dir ... --infrared_dir ... --output_dir ...
+    python methods/lwavg_fusion/run_lwavg.py --visible_dir ... --infrared_dir ... --output_dir ...
 """
 
 import argparse
@@ -22,7 +22,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from luminance_weighted_avg import fuse_luminance_weighted
 
-_ROOT = Path(__file__).resolve().parent.parent
+_ROOT = Path(__file__).resolve().parent.parent.parent
 IMG_EXTS = ('.jpg', '.jpeg', '.png')
 # Fixed sub-folder order so --limit selects the SAME first-N images as the other
 # methods' merge2.py (which iterate ['train', 'test'] explicitly). Without this,

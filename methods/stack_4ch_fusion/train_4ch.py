@@ -13,10 +13,10 @@ up the pieces itself while reusing Ultralytics' model and detection loss:
 
 Usage (from project root):
     # quick end-to-end wiring check (synthetic data, no dataset needed):
-    python stack_4ch_fusion/train_4ch.py --smoke
+    python methods/stack_4ch_fusion/train_4ch.py --smoke
 
     # real training on a capped number of images:
-    python stack_4ch_fusion/train_4ch.py --limit 5000 --epochs 100 --batch 16
+    python methods/stack_4ch_fusion/train_4ch.py --limit 5000 --epochs 100 --batch 16
 
 If the dataset has not been built yet, pass --build to run build_dataset_4ch
 first (honoring --limit).
@@ -33,7 +33,7 @@ import numpy as np
 import torch
 
 _HERE = Path(__file__).resolve().parent
-_ROOT = _HERE.parent
+_ROOT = _HERE.parent.parent
 sys.path.insert(0, str(_HERE))
 
 from patch_first_conv import _surgery  # noqa: E402

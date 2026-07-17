@@ -33,7 +33,7 @@ How `train_4ch.py` works:
   weights** (the EGD-YOLO / Illumination-aware best practice),
 - trains in a plain PyTorch loop, tracking val loss + mAP@0.5,
 - writes weights and `results.json` to `runs/detect/stack_4ch/` — which
-  [`evaluation/evaluate.py`](../evaluation/) reads to include this method in the
+  [`evaluation/evaluate.py`](../../evaluation/) reads to include this method in the
   comparison table.
 
 ## Files
@@ -54,20 +54,20 @@ Run from the project root:
 
 ```bash
 # 1. Compute IR statistics over the training split -> ir_stats.json
-python stack_4ch_fusion/compute_ir_stats.py
+python methods/stack_4ch_fusion/compute_ir_stats.py
 
 # 2. Generate 4-channel arrays -> data/fused_images/stack_4ch/*.npy
-python stack_4ch_fusion/run_stack.py
+python methods/stack_4ch_fusion/run_stack.py
 
 # 3. Train (auto-builds the dataset; --limit caps the image count)
-python stack_4ch_fusion/train_4ch.py --limit 5000 --epochs 100 --batch 16
+python methods/stack_4ch_fusion/train_4ch.py --limit 5000 --epochs 100 --batch 16
 ```
 
 Quick wiring check without any data (builds the 4ch model, runs one
 forward/backward/step on synthetic input):
 
 ```bash
-python stack_4ch_fusion/train_4ch.py --smoke
+python methods/stack_4ch_fusion/train_4ch.py --smoke
 ```
 
 `train_4ch.py` flags: `--limit`, `--epochs`, `--batch`, `--imgsz`, `--device`,

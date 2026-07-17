@@ -14,7 +14,7 @@ Instead it writes:
     └── meta.json        # nc, names, counts
 
 Run from the project root:
-    python stack_4ch_fusion/build_dataset_4ch.py --limit 5000
+    python methods/stack_4ch_fusion/build_dataset_4ch.py --limit 5000
 """
 
 import argparse
@@ -24,7 +24,7 @@ import random
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-_ROOT = Path(__file__).resolve().parent.parent
+_ROOT = Path(__file__).resolve().parent.parent.parent
 NPY_DIR = _ROOT / "data" / "fused_images" / "stack_4ch"
 XML_DIR = _ROOT / "data" / "Annotations"
 OUT_DIR = _ROOT / "data" / "fused_datasets" / "stack_4ch"

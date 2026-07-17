@@ -4,7 +4,7 @@ import random
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-_ROOT = Path(__file__).resolve().parent.parent
+_ROOT = Path(__file__).resolve().parent.parent.parent
 
 def overlay_pascal_voc(img_folder, ann_folder, output_folder, num_to_process):
     if not os.path.exists(output_folder):

@@ -2,7 +2,7 @@ from pathlib import Path
 import torch
 from ultralytics import YOLO
 
-_ROOT = Path(__file__).resolve().parent.parent
+_ROOT = Path(__file__).resolve().parent.parent.parent
 
 def train_yolo_nano():
     device = 0 if torch.cuda.is_available() else 'cpu'
@@ -14,14 +14,14 @@ def train_yolo_nano():
     model = YOLO(str(_ROOT / 'models' / 'yolov8n.pt'))
 
     model.train(
-        data=str(_ROOT / 'data' / 'fused_datasets' / 'otsu_v2' / 'data.yaml'),
+        data=str(_ROOT / 'data' / 'fused_datasets' / 'med_bright_v2' / 'data.yaml'),
         epochs=100,
         imgsz=640,
         batch=32,
         patience=20,
         workers=4,
-        device=device,    # GPU 0 if available, else CPU
-        name='otsu_v2'    # Folder name for results
+        device=device,        # GPU 0 if available, else CPU
+        name='med_bright_v2'  # Folder name for results
     )
 
     print("Training Complete!")

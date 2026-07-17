@@ -2,7 +2,7 @@ from pathlib import Path
 import torch
 from ultralytics import YOLO
 
-_ROOT = Path(__file__).resolve().parent.parent
+_ROOT = Path(__file__).resolve().parent.parent.parent
 
 def train_yolo_nano():
     device = 0 if torch.cuda.is_available() else 'cpu'

@@ -7,7 +7,7 @@ from pathlib import Path
 from tqdm import tqdm  # Import the progress bar library
 
 # --- CONFIGURATION ---
-_ROOT = Path(__file__).resolve().parent.parent
+_ROOT = Path(__file__).resolve().parent.parent.parent
 INPUT_IMG_DIR = str(_ROOT / 'data' / 'fused_images' / 'med_bright_v2')
 INPUT_XML_DIR = str(_ROOT / 'data' / 'Annotations')
 OUTPUT_DIR = str(_ROOT / 'data' / 'fused_datasets' / 'med_bright_v2')

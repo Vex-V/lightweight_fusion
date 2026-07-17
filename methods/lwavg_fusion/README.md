@@ -36,13 +36,13 @@ Run from the project root:
 
 ```bash
 # 1. Fuse: data/visible + data/infrared -> data/fused_images/lwavg/
-python lwavg_fusion/run_lwavg.py
+python methods/lwavg_fusion/run_lwavg.py
 
 # 2. Build YOLO dataset -> data/fused_datasets/lwavg/
-python lwavg_fusion/convert.py
+python methods/lwavg_fusion/convert.py
 
 # 3. Train (results -> runs/detect/lwavg/)
-python lwavg_fusion/train.py
+python methods/lwavg_fusion/train.py
 ```
 
 `run_lwavg.py` accepts `--visible_dir`, `--infrared_dir`, `--output_dir`,

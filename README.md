@@ -15,10 +15,10 @@ repo implements four and compares them head-to-head on identical input pairs.
 
 | Folder | Method | Strategy | Output | Trainer |
 |---|---|---|---|---|
-| `med_bright_merge/` | Median-brightness Canny edge overlay | Custom (edges) | 3-ch image | stock YOLO (`train.py`) |
-| `otsu_merge/` | Otsu-threshold Canny edge overlay | Custom (edges) | 3-ch image | stock YOLO (`train.py`) |
-| `lwavg_fusion/` | Luminance-Weighted Average (YUV blend) | Baseline (averaging) | 3-ch image | stock YOLO (`train.py`) |
-| `stack_4ch_fusion/` | Normalized 4-channel `(R,G,B,IR)` stack | Baseline (stacking) | 4-ch `.npy` | custom 4ch YOLO (`train_4ch.py`) |
+| `methods/med_bright_merge/` | Median-brightness Canny edge overlay | Custom (edges) | 3-ch image | stock YOLO (`train.py`) |
+| `methods/otsu_merge/` | Otsu-threshold Canny edge overlay | Custom (edges) | 3-ch image | stock YOLO (`train.py`) |
+| `methods/lwavg_fusion/` | Luminance-Weighted Average (YUV blend) | Baseline (averaging) | 3-ch image | stock YOLO (`train.py`) |
+| `methods/stack_4ch_fusion/` | Normalized 4-channel `(R,G,B,IR)` stack | Baseline (stacking) | 4-ch `.npy` | custom 4ch YOLO (`train_4ch.py`) |
 
 - **med_bright / otsu** overlay Canny edges from the visible image onto the IR
   image; they differ only in how the per-tile Canny threshold is chosen.
@@ -27,7 +27,7 @@ repo implements four and compares them head-to-head on identical input pairs.
 - **stack_4ch** concatenates RGB + IR into a 4-channel tensor with
   modality-aligned normalization (EGD-YOLO protocol). Stock YOLO can't ingest
   4-channel `.npy`, so it ships its own dataset/dataloader/trainer that reuse
-  Ultralytics' model + loss — see [`stack_4ch_fusion/README.md`](stack_4ch_fusion/README.md).
+  Ultralytics' model + loss — see [`methods/stack_4ch_fusion/README.md`](methods/stack_4ch_fusion/README.md).
 
 ---
 
@@ -68,16 +68,16 @@ LLVIP/
 │       ├── med_bright/  otsu/  lwavg/
 │       │   ├── images/{train,val}/  labels/{train,val}/  data.yaml
 │
-├── med_bright_merge/           Method 1 — merge2.py, convert.py, train.py, visualize_annotations.py
-├── otsu_merge/                 Method 2 — same scripts, Otsu thresholding
-├── lwavg_fusion/               Method 3 — luminance_weighted_avg.py, run_lwavg.py, convert.py, train.py
-├── stack_4ch_fusion/           Method 4 — channel_stack_4ch.py, compute_ir_stats.py, run_stack.py, patch_first_conv.py
+├── methods/
+│   ├── med_bright_merge/       Method 1 — merge2.py, convert.py, train.py, visualize_annotations.py
+│   ├── otsu_merge/             Method 2 — same scripts, Otsu thresholding
+│   ├── lwavg_fusion/           Method 3 — luminance_weighted_avg.py, run_lwavg.py, convert.py, train.py
+│   └── stack_4ch_fusion/       Method 4 — channel_stack_4ch.py, compute_ir_stats.py, run_stack.py, patch_first_conv.py
 ├── evaluation/                 evaluate.py — compares all trained methods
 │
 ├── models/yolov8n.pt           YOLOv8 Nano base weights
 ├── runs/detect/                Training outputs, one run per method
 ├── dvclive/                    Training metrics and plots (DVC)
-├── docs/                       dataset.md, new_algos.md (specs)
 ├── dvc.yaml
 └── README.md
 ```
@@ -98,24 +98,24 @@ Run each method from the project root, then evaluate. The examples below use a
 
 ```bash
 # --- Method 1: median-brightness edges ---
-python med_bright_merge/merge2.py  --limit 5000
-python med_bright_merge/convert.py --limit 5000
-python med_bright_merge/train.py
+python methods/med_bright_merge/merge2.py  --limit 5000
+python methods/med_bright_merge/convert.py --limit 5000
+python methods/med_bright_merge/train.py
 
 # --- Method 2: Otsu edges ---
-python otsu_merge/merge2.py  --limit 5000
-python otsu_merge/convert.py --limit 5000
-python otsu_merge/train.py
+python methods/otsu_merge/merge2.py  --limit 5000
+python methods/otsu_merge/convert.py --limit 5000
+python methods/otsu_merge/train.py
 
 # --- Method 3: luminance-weighted average ---
-python lwavg_fusion/run_lwavg.py --limit 5000
-python lwavg_fusion/convert.py   --limit 5000
-python lwavg_fusion/train.py
+python methods/lwavg_fusion/run_lwavg.py --limit 5000
+python methods/lwavg_fusion/convert.py   --limit 5000
+python methods/lwavg_fusion/train.py
 
 # --- Method 4: 4-channel stack (custom trainer) ---
-python stack_4ch_fusion/compute_ir_stats.py
-python stack_4ch_fusion/run_stack.py        --limit 5000
-python stack_4ch_fusion/train_4ch.py        --limit 5000 --epochs 100 --batch 16
+python methods/stack_4ch_fusion/compute_ir_stats.py
+python methods/stack_4ch_fusion/run_stack.py        --limit 5000
+python methods/stack_4ch_fusion/train_4ch.py        --limit 5000 --epochs 100 --batch 16
 
 # --- Compare everything (run last) ---
 python evaluation/evaluate.py
@@ -143,12 +143,20 @@ the custom 4-channel model. Exit code 0 = all good.
 
 LLVIP contains 30,976 images (15,488 visible/IR pairs): 12,025 pairs for training,
 3,463 for test. All pairs are spatially and temporally registered. Annotations are
-person bounding boxes in Pascal VOC format. See [`docs/dataset.md`](docs/dataset.md).
+person bounding boxes in Pascal VOC format.
 
 > Jia et al., *LLVIP: A Visible-infrared Paired Dataset for Low-light Vision*, ICCV 2021 Workshop.
 > [Paper](https://arxiv.org/abs/2108.10831) · [Homepage](https://bupt-ai-cz.github.io/LLVIP/) · [GitHub](https://github.com/bupt-ai-cz/LLVIP)
 
-Download LLVIP from the homepage above and place it under `data/` matching the
-layout in [`docs/dataset.md`](docs/dataset.md). `data/`, `runs/`, `dvclive/`,
-and `models/` are gitignored (dataset + generated training artifacts —
-`models/yolov8n.pt` auto-downloads via `ultralytics` on first training run).
+Download LLVIP from the homepage above and place it under `data/` matching this layout:
+
+```
+data/
+├── Annotations/       Pascal VOC XML, shared by all methods
+├── infrared/{train,test}/
+└── visible/{train,test}/
+```
+
+`data/`, `runs/`, `dvclive/`, and `models/` are gitignored (dataset + generated
+training artifacts — `models/yolov8n.pt` auto-downloads via `ultralytics` on
+first training run).

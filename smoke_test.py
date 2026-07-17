@@ -58,7 +58,7 @@ def check_canny(folder, label):
 
 def check_lwavg():
     try:
-        mod = load_module(_ROOT / "lwavg_fusion" / "luminance_weighted_avg.py", "lwavg_core")
+        mod = load_module(_ROOT / "methods" / "lwavg_fusion" / "luminance_weighted_avg.py", "lwavg_core")
         rgb = np.random.rand(64, 80, 3).astype(np.float32)
         ir = np.random.rand(64, 80).astype(np.float32)
         out = mod.fuse_luminance_weighted(rgb, ir)
@@ -75,7 +75,7 @@ def check_lwavg():
 
 def check_stack():
     try:
-        mod = load_module(_ROOT / "stack_4ch_fusion" / "channel_stack_4ch.py", "stack_core")
+        mod = load_module(_ROOT / "methods" / "stack_4ch_fusion" / "channel_stack_4ch.py", "stack_core")
         rgb = (np.random.rand(64, 80, 3) * 255).astype(np.uint8)
         ir = (np.random.rand(64, 80) * 255).astype(np.uint8)
         out = mod.stack_4ch(rgb, ir)
@@ -94,7 +94,7 @@ def check_4ch_train():
         return
     try:
         proc = subprocess.run(
-            [sys.executable, str(_ROOT / "stack_4ch_fusion" / "train_4ch.py"),
+            [sys.executable, str(_ROOT / "methods" / "stack_4ch_fusion" / "train_4ch.py"),
              "--smoke", "--device", "cpu"],
             capture_output=True, text=True, timeout=600,
         )
@@ -110,8 +110,8 @@ def check_4ch_train():
 
 def main():
     print("Running fusion smoke tests (synthetic data)...\n")
-    check_canny("med_bright_merge", "med_bright Canny core")
-    check_canny("otsu_merge", "otsu Canny core")
+    check_canny("methods/med_bright_merge", "med_bright Canny core")
+    check_canny("methods/otsu_merge", "otsu Canny core")
     check_lwavg()
     check_stack()
     check_4ch_train()

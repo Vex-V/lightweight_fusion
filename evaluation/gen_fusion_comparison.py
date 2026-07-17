@@ -38,17 +38,17 @@ def _load(name, path):
     spec.loader.exec_module(m)
     return m
 
-sys.path.insert(0, str(_ROOT / "lwavg_fusion"))
-sys.path.insert(0, str(_ROOT / "stack_4ch_fusion"))
+sys.path.insert(0, str(_ROOT / "methods" / "lwavg_fusion"))
+sys.path.insert(0, str(_ROOT / "methods" / "stack_4ch_fusion"))
 
-mb_mod   = _load("med_bright_v2_merge", _ROOT / "med_bright_merge" / "merge2.py")
-otsu_mod = _load("otsu_v2_merge",       _ROOT / "otsu_merge"       / "merge2.py")
+mb_mod   = _load("med_bright_v2_merge", _ROOT / "methods" / "med_bright_merge" / "merge2.py")
+otsu_mod = _load("otsu_v2_merge",       _ROOT / "methods" / "otsu_merge"       / "merge2.py")
 
 from luminance_weighted_avg import fuse_luminance_weighted
 from channel_stack_4ch import stack_4ch as _stack_4ch
 from channel_stack_4ch import DEFAULT_IR_MEAN, DEFAULT_IR_STD
 
-_ir_stats = _ROOT / "stack_4ch_fusion" / "ir_stats.json"
+_ir_stats = _ROOT / "methods" / "stack_4ch_fusion" / "ir_stats.json"
 _ir_mean, _ir_std = DEFAULT_IR_MEAN, DEFAULT_IR_STD
 if _ir_stats.exists():
     s = json.loads(_ir_stats.read_text())
