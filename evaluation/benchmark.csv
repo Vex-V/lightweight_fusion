@@ -1,0 +1,5 @@
+method,channels,n_images,resolution,ms_mean,ms_median,img_per_s,peak_working_mb_per_img,out_mb_per_img,out_channels
+med_bright_v2,1 (grayscale),100,1280x1024,50.959,50.352,19.6,15.69,1.311,1
+otsu_v2,1 (grayscale),100,1280x1024,57.281,57.572,17.5,14.86,1.311,1
+lwavg,3 (color),100,1280x1024,90.412,84.938,11.1,89.26,3.932,3
+stack_4ch,4 (float32),100,1280x1024,65.528,64.116,15.3,62.99,20.972,4

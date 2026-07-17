@@ -1,0 +1,4 @@
+method,type,channels,needs_model_patch,map50,map50_95,infer_ms,fps,fusion_ms_per_img,note
+med_bright_v2,custom,3,False,0.98373,0.64899,4.571,218.8,,
+otsu_v2,custom,3,False,0.98548,0.65291,4.834,206.9,,
+lwavg,baseline,3,False,0.98653,0.66984,4.679,213.7,107.403,
